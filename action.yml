@@ -1,0 +1,20 @@
+name: 'Creator Link Check'
+description: 'Check a links file for broken empty URLs and duplicates.'
+author: 'Al Kh'
+branding:
+  icon: 'link'
+  color: 'purple'
+inputs:
+  path:
+    description: 'File to check'
+    required: false
+    default: 'links.txt'
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        f="${{ inputs.path }}"
+        test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+        grep -v '^http' "$f" | grep -v '^$' && echo "::warning::Non-URL lines found" || true
+        sort "$f" | uniq -d | grep . && echo "::warning::Duplicate links" || echo "No duplicates"
